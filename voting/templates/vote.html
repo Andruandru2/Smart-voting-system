@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cast Your Vote</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .welcome-message {
+            font-size: 18px;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .voter-id {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: inline-block;
+        }
+        
+        .flash-messages {
+            margin: 20px auto;
+            max-width: 700px;
+        }
+        
+        .flash {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .flash-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .flash-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .voting-form {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .candidates-list {
+            margin-top: 20px;
+        }
+        
+        .candidate-card {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .candidate-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            border-color: #d0d7de;
+        }
+        
+        .candidate-card.selected {
+            border: 2px solid #2575fc;
+            background-color: #f8faff;
+        }
+        
+        .candidate-radio {
+            margin-right: 20px;
+        }
+        
+        input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #2575fc;
+            cursor: pointer;
+        }
+        
+        .candidate-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #e9ecef;
+            margin-right: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .candidate-card:hover .candidate-photo {
+            border-color: #2575fc;
+        }
+        
+        .candidate-info {
+            flex-grow: 1;
+        }
+        
+        .candidate-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #212529;
+        }
+        
+        .candidate-party {
+            display: inline-block;
+            padding: 3px 10px;
+            background-color: #e9ecef;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #495057;
+        }
+        
+        .candidate-bio {
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        .submit-btn {
+            display: block;
+            width: 100%;
+            max-width: 300px;
+            margin: 30px auto 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .submit-btn:disabled {
+            background: #e9ecef;
+            color: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .voting-instructions {
+            background-color: #f8f9fa;
+            border-left: 4px solid #2575fc;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .voting-instructions h3 {
+            margin-bottom: 10px;
+            color: #212529;
+        }
+        
+        .voting-instructions ol {
+            padding-left: 20px;
+            color: #6c757d;
+        }
+        
+        .voting-instructions li {
+            margin-bottom: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .candidate-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .candidate-radio {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            .candidate-photo {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-vote-yea"></i> Election 2023</h1>
+            <p class="welcome-message">Welcome, {{ user['name'] }}!</p>
+            <span class="voter-id"><i class="fas fa-id-card"></i> Voter ID: {{ user['id'] }}</span>
+        </header>
+        
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">
+                            <i class="fas fa-{% if category == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+        
+        <div class="voting-form">
+            <div class="voting-instructions">
+                <h3><i class="fas fa-info-circle"></i> Voting Instructions</h3>
+                <ol>
+                    <li>Review all candidate information carefully</li>
+                    <li>Select your preferred candidate by clicking the radio button</li>
+                    <li>Confirm your selection before submitting</li>
+                    <li>Note: You can only vote once</li>
+                </ol>
+            </div>
+            
+            <form method="POST" action="/vote" id="voteForm">
+                <div class="candidates-list">
+                    {% for candidate in candidates %}
+                        <label class="candidate-card">
+                            <input type="radio" 
+                                   name="candidate_id" 
+                                   value="{{ candidate['id'] }}" 
+                                   class="candidate-radio" 
+                                   required
+                                   onchange="document.querySelectorAll('.candidate-card').forEach(card => card.classList.remove('selected'));
+                                   this.closest('.candidate-card').classList.add('selected');">
+                            
+                            <img src="{{ url_for('static', filename=candidate['photo']) }}" 
+                                 alt="{{ candidate['name'] }}" 
+                                 class="candidate-photo">
+                            
+                            <div class="candidate-info">
+                                <h3 class="candidate-name">{{ candidate['name'] }}</h3>
+                                <span class="candidate-party">{{ candidate['party'] }}</span>
+                                <p class="candidate-bio">{{ candidate['bio'] or "Candidate for the upcoming elections" }}</p>
+                            </div>
+                        </label>
+                    {% endfor %}
+                </div>
+                
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <i class="fas fa-paper-plane"></i> Submit Vote
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Confirm before submitting vote
+        document.getElementById('voteForm').addEventListener('submit', function(e) {
+            const selectedCandidate = document.querySelector('input[name="candidate_id"]:checked');
+            if (selectedCandidate) {
+                const candidateName = selectedCandidate.closest('.candidate-card').querySelector('.candidate-name').textContent;
+                if (!confirm(`You are about to vote for ${candidateName}. This action cannot be undone. Confirm your vote?`)) {
+                    e.preventDefault();
+                }
+            }
+        });
+        
+        // Disable submit button until a candidate is selected
+        document.querySelectorAll('input[name="candidate_id"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                document.getElementById('submitBtn').disabled = false;
+            });
+        });
+    </script>
+</body>
+</html>

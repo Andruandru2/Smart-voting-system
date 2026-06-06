@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .registration-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+        }
+        
+        .registration-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .registration-header h2 {
+            color: #2d3748;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .registration-header p {
+            color: #718096;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #4a5568;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #4a6cf7;
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+        
+        .face-capture-section {
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .video-container {
+            position: relative;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+        }
+        
+        #video {
+            width: 100%;
+            max-width: 320px;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        #canvas {
+            display: none;
+        }
+        
+        .capture-btn {
+            background-color: #4a6cf7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+        
+        .capture-btn:hover {
+            background-color: #3a5bd9;
+            transform: translateY(-2px);
+        }
+        
+        .capture-btn i {
+            margin-right: 8px;
+        }
+        
+        .capture-status {
+            display: none;
+            color: #38a169;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #38a169;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-btn:hover {
+            background-color: #2f855a;
+        }
+        
+        .submit-btn:disabled {
+            background-color: #cbd5e0;
+            cursor: not-allowed;
+        }
+        
+        .permission-note {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .error-message {
+            color: #e53e3e;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="registration-container">
+        <div class="registration-header">
+            <h2>Create Your Account</h2>
+            <p>Complete your registration with facial verification</p>
+        </div>
+        
+        <form id="regForm" method="POST">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" class="form-control" id="name" name="name" placeholder="Enter your full name" required>
+                <div class="error-message" id="name-error"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="aadhar">Aadhar Number</label>
+                <input type="text" class="form-control" id="aadhar" name="aadhar" 
+                       placeholder="Enter 12-digit Aadhar number" pattern="\d{12}" title="Please enter 12-digit Aadhar number" required>
+                <div class="error-message" id="aadhar-error"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="mobile">Mobile Number</label>
+                <input type="tel" class="form-control" id="mobile" name="mobile" 
+                       placeholder="Enter 10-digit mobile number" pattern="\d{10}" title="Please enter 10-digit mobile number" required>
+                <div class="error-message" id="mobile-error"></div>
+            </div>
+            
+            <div class="face-capture-section">
+                <h3>Facial Verification</h3>
+                <p>Please position your face in the frame below</p>
+                
+                <div class="video-container">
+                    <video id="video" width="320" height="240" autoplay playsinline></video>
+                </div>
+                
+                <button type="button" class="capture-btn" onclick="capture()">
+                    <i class="fas fa-camera"></i> Capture Face
+                </button>
+                
+                <div class="capture-status" id="capture-status">
+                    <i class="fas fa-check-circle"></i> Face successfully captured
+                </div>
+                
+                <canvas id="canvas" width="320" height="240"></canvas>
+                <input type="hidden" name="face_data" id="face_data">
+            </div>
+            
+            <button type="submit" class="submit-btn" id="submit-btn" disabled>
+                Complete Registration
+            </button>
+            
+            <p class="permission-note">
+                <i class="fas fa-info-circle"></i> We need camera access for identity verification. 
+                Your data is securely stored and never shared.
+            </p>
+        </form>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const faceInput = document.getElementById('face_data');
+        const captureStatus = document.getElementById('capture-status');
+        const submitBtn = document.getElementById('submit-btn');
+        
+        // Form validation elements
+        const nameInput = document.getElementById('name');
+        const aadharInput = document.getElementById('aadhar');
+        const mobileInput = document.getElementById('mobile');
+        const nameError = document.getElementById('name-error');
+        const aadharError = document.getElementById('aadhar-error');
+        const mobileError = document.getElementById('mobile-error');
+        
+        // Access camera
+        async function initCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 320 },
+                        height: { ideal: 240 },
+                        facingMode: 'user' 
+                    } 
+                });
+                video.srcObject = stream;
+            } catch (err) {
+                console.error("Error accessing camera:", err);
+                alert("Could not access camera. Please ensure you've granted camera permissions.");
+            }
+        }
+        
+        // Capture face image
+        function capture() {
+            const context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, 320, 240);
+            const imageData = canvas.toDataURL('image/jpeg', 0.8);
+            faceInput.value = imageData;
+            
+            // Show success message
+            captureStatus.style.display = 'block';
+            
+            // Enable submit button if form is valid
+            validateForm();
+        }
+        
+        // Form validation
+        function validateForm() {
+            let isValid = true;
+            
+            // Validate name
+            if (nameInput.value.trim() === '') {
+                nameError.textContent = 'Please enter your full name';
+                nameError.style.display = 'block';
+                isValid = false;
+            } else {
+                nameError.style.display = 'none';
+            }
+            
+            // Validate Aadhar
+            if (!/^\d{12}$/.test(aadharInput.value)) {
+                aadharError.textContent = 'Please enter a valid 12-digit Aadhar number';
+                aadharError.style.display = 'block';
+                isValid = false;
+            } else {
+                aadharError.style.display = 'none';
+            }
+            
+            // Validate mobile
+            if (!/^\d{10}$/.test(mobileInput.value)) {
+                mobileError.textContent = 'Please enter a valid 10-digit mobile number';
+                mobileError.style.display = 'block';
+                isValid = false;
+            } else {
+                mobileError.style.display = 'none';
+            }
+            
+            // Validate face capture
+            if (!faceInput.value) {
+                isValid = false;
+            }
+            
+            // Enable/disable submit button
+            submitBtn.disabled = !isValid;
+            
+            return isValid;
+        }
+        
+        // Add event listeners for live validation
+        nameInput.addEventListener('input', validateForm);
+        aadharInput.addEventListener('input', validateForm);
+        mobileInput.addEventListener('input', validateForm);
+        
+        // Initialize camera when page loads
+        window.addEventListener('DOMContentLoaded', initCamera);
+        
+        // Prevent form submission if not valid (double check)
+        document.getElementById('regForm').addEventListener('submit', function(e) {
+            if (!validateForm()) {
+                e.preventDefault();
+                alert('Please complete all required fields correctly before submitting.');
+            }
+        });
+    </script>
+</body>
+</html>

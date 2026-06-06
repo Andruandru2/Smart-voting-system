@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVote - User Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .login-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .login-left {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .login-left h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+        
+        .login-left p {
+            margin-bottom: 30px;
+            font-size: 15px;
+            opacity: 0.9;
+        }
+        
+        .security-features {
+            text-align: left;
+            width: 100%;
+        }
+        
+        .security-feature {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        
+        .security-feature i {
+            margin-right: 10px;
+            color: var(--success-color);
+        }
+        
+        .login-right {
+            padding: 40px;
+        }
+        
+        .login-header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .login-header h2 {
+            color: var(--primary-color);
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .login-header p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--primary-color);
+            font-size: 14px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+        
+        .face-capture-container {
+            margin: 25px 0;
+            text-align: center;
+        }
+        
+        .face-capture-label {
+            display: block;
+            margin-bottom: 15px;
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+        
+        .video-container {
+            position: relative;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        #video {
+            width: 100%;
+            display: block;
+        }
+        
+        .capture-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .capture-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .capture-btn i {
+            font-size: 14px;
+        }
+        
+        #canvas {
+            display: none;
+        }
+        
+        .capture-preview {
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .preview-image {
+            max-width: 150px;
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .submit-btn:hover {
+            background-color: #219653;
+        }
+        
+        .error-messages {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fdecea;
+            border-radius: 5px;
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .error-messages ul {
+            list-style: none;
+        }
+        
+        .error-messages li {
+            color: var(--danger-color);
+            font-size: 14px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .error-messages li:before {
+            content: "!";
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            background-color: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 18px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        
+        .register-link a {
+            color: var(--secondary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .login-container {
+                grid-template-columns: 1fr;
+                margin: 20px;
+            }
+            
+            .login-left {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-left">
+            <h1><i class="fas fa-lock"></i> Secure Authentication</h1>
+            <p>Your vote is protected by multi-factor verification including biometric face recognition.</p>
+            
+            <div class="security-features">
+                <div class="security-feature">
+                    <i class="fas fa-check-circle"></i>
+                    <span>End-to-end encrypted data transmission</span>
+                </div>
+                <div class="security-feature">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Biometric face matching with government records</span>
+                </div>
+                <div class="security-feature">
+                    <i class="fas fa-check-circle"></i>
+                    <span>One-time password (OTP) verification</span>
+                </div>
+                <div class="security-feature">
+                    <i class="fas fa-check-circle"></i>
+                    <span>No personal data stored on our servers</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="login-right">
+            <div class="login-header">
+                <h2><i class="fas fa-sign-in-alt"></i> Voter Login</h2>
+                <p>Please authenticate with your Aadhar details and facial recognition</p>
+            </div>
+            
+            <form method="POST" id="loginForm">
+                <div class="form-group">
+                    <label for="aadhar"><i class="fas fa-id-card"></i> Aadhar Number</label>
+                    <input type="text" name="aadhar" id="aadhar" class="form-control" placeholder="Enter 12-digit Aadhar number" required pattern="[0-9]{12}" title="Please enter a valid 12-digit Aadhar number">
+                </div>
+                
+                <div class="form-group">
+                    <label for="mobile"><i class="fas fa-mobile-alt"></i> Registered Mobile Number</label>
+                    <input type="text" name="mobile" id="mobile" class="form-control" placeholder="Enter registered mobile number" required pattern="[0-9]{10}" title="Please enter a valid 10-digit mobile number">
+                </div>
+                
+                <div class="face-capture-container">
+                    <label class="face-capture-label"><i class="fas fa-user-circle"></i> Facial Recognition</label>
+                    <p style="font-size: 13px; color: #7f8c8d; margin-bottom: 15px;">Please ensure good lighting and remove any accessories</p>
+                    
+                    <div class="video-container">
+                        <video id="video" width="320" height="240" autoplay playsinline></video>
+                    </div>
+                    
+                    <button type="button" class="capture-btn" onclick="capture()">
+                        <i class="fas fa-camera"></i> Capture Image
+                    </button>
+                    
+                    <div class="capture-preview">
+                        <img id="preview" class="preview-image" alt="Captured face preview">
+                    </div>
+                    
+                    <canvas id="canvas" width="320" height="240"></canvas>
+                    <input type="hidden" name="face_data" id="face_data">
+                </div>
+                
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-fingerprint"></i> Login & Verify Identity
+                </button>
+            </form>
+            
+            <div class="register-link">
+                Don't have an account? <a href="/register">Register as a voter</a>
+            </div>
+            
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="error-messages">
+                        <ul>
+                            {% for message in messages %}
+                                <li>{{ message }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const faceData = document.getElementById('face_data');
+        const preview = document.getElementById('preview');
+        let stream = null;
+
+        // Access webcam with error handling
+        async function initCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'user' 
+                    },
+                    audio: false 
+                });
+                video.srcObject = stream;
+            } catch (err) {
+                console.error("Error accessing camera:", err);
+                alert("Could not access your camera. Please ensure you've granted camera permissions and try again.");
+            }
+        }
+
+        function capture() {
+            if (!stream) {
+                alert("Camera is not ready. Please wait and try again.");
+                return;
+            }
+
+            const context = canvas.getContext('2d');
+            
+            // Draw video frame to canvas
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // Convert to JPEG with quality 0.8
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            faceData.value = dataUrl;
+            
+            // Show preview
+            preview.src = dataUrl;
+            preview.style.display = 'block';
+            
+            // Pause the video stream
+            video.pause();
+            
+            // Stop all video tracks
+            stream.getTracks().forEach(track => track.stop());
+            stream = null;
+            
+            // Change button text
+            const captureBtn = document.querySelector('.capture-btn');
+            captureBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Retake Image';
+            captureBtn.onclick = function() {
+                preview.style.display = 'none';
+                initCamera();
+                captureBtn.innerHTML = '<i class="fas fa-camera"></i> Capture Image';
+                captureBtn.onclick = capture;
+            };
+        }
+
+        // Initialize camera when page loads
+        document.addEventListener('DOMContentLoaded', initCamera);
+
+        // Clean up camera stream when leaving page
+        window.addEventListener('beforeunload', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        });
+
+        // Form validation
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            if (!faceData.value) {
+                e.preventDefault();
+                alert('Please capture your face image before submitting');
+            }
+        });
+    </script>
+</body>
+</html>

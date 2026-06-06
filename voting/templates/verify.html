@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: url('https://i.pinimg.com/originals/32/b6/f2/32b6f2aeeb2d21c5a29382721cdc67f7.gif');
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .otp-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 32px;
+            color: #4a6cf7;
+            margin-bottom: 20px;
+        }
+        
+        h2 {
+            margin-bottom: 30px;
+            color: #2d3748;
+            font-weight: 600;
+        }
+        
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        .input-group i {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            color: #718096;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #4a6cf7;
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+        
+        .mobile-display {
+            margin: 20px 0;
+            padding: 12px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: #4a6cf7;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a5bd9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #cbd5e0;
+        }
+        
+        .timer {
+            margin-top: 20px;
+            color: #718096;
+            font-size: 14px;
+        }
+        
+        .resend-link {
+            margin-top: 20px;
+            color: #718096;
+            font-size: 14px;
+        }
+        
+        .resend-link a {
+            color: #4a6cf7;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .resend-link a:hover {
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            color: #e53e3e;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="otp-container">
+        <div class="logo">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <h2>{% if not show_otp %}Mobile Verification{% else %}Enter OTP{% endif %}</h2>
+        
+        {% if error %}
+            <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i> {{ error }}
+            </div>
+        {% endif %}
+        
+        <form method="POST">
+            {% if not show_otp %}
+                <div class="input-group">
+                    <i class="fas fa-mobile-alt"></i>
+                    <input type="tel" name="mobile" placeholder="Enter Mobile Number" required>
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-paper-plane"></i> Send OTP
+                </button>
+            {% endif %}
+
+            {% if show_otp %}
+                <div class="mobile-display">
+                    <i class="fas fa-mobile-alt"></i> OTP sent to: {{ mobile }}
+                </div>
+                
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="text" name="otp" placeholder="Enter 4-digit OTP" required 
+                           maxlength="4" pattern="\d{4}" title="Please enter a 6-digit OTP">
+                </div>
+                
+                <div class="btn-group">
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-check-circle"></i> Verify
+                    </button>
+                    <button type="submit" name="resend" value="1" class="btn-secondary">
+                        <i class="fas fa-sync-alt"></i> Resend
+                    </button>
+                </div>
+                
+                <div class="timer" id="timer">
+                    OTP expires in: 02:00
+                </div>
+                
+                <div class="resend-link">
+                    Didn't receive OTP? <a href="#" onclick="document.forms[0].submit();">Resend OTP</a>
+                </div>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if show_otp %}
+    <script>
+        // Countdown timer for OTP expiration
+        let timeLeft = 120; // 2 minutes in seconds
+        const timerElement = document.getElementById('timer');
+        
+        const countdown = setInterval(() => {
+            timeLeft--;
+            
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            
+            timerElement.textContent = `OTP expires in: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                timerElement.textContent = "OTP has expired";
+                timerElement.style.color = "#e53e3e";
+            }
+        }, 1000);
+    </script>
+    {% endif %}
+</body>
+</html>
